@@ -69,21 +69,30 @@ jobs:
         run: |
           APP="build/DerivedData/Build/Products/Release-iphoneos/Reloc.app"
           ls -la "$APP"
-          rm -rf Payload TrollPayload
-          mkdir -p Payload TrollPayload
-          cp -a "$APP" Payload/Reloc.app
-          zip -qry Reloc-Unsigned.ipa Payload
 
-          cp -a "$APP" TrollPayload/Reloc.app
+          # An IPA must contain exactly "Payload/<name>.app" at the archive root.
+          rm -rf stage-unsigned stage-troll
+          mkdir -p stage-unsigned/Payload stage-troll/Payload
+
+          cp -a "$APP" stage-unsigned/Payload/Reloc.app
+          (cd stage-unsigned && zip -qry ../Reloc-Unsigned.ipa Payload)
+
+          cp -a "$APP" stage-troll/Payload/Reloc.app
           if command -v ldid >/dev/null 2>&1; then
-            ldid -SReloc/Support/Reloc-TrollStore.entitlements TrollPayload/Reloc.app/Reloc
+            ldid -SReloc/Support/Reloc-TrollStore.entitlements stage-troll/Payload/Reloc.app/Reloc
           else
             echo "ldid missing, falling back to ad-hoc codesign"
-            codesign -f -s - TrollPayload/Reloc.app/Reloc || true
+            codesign -f -s - stage-troll/Payload/Reloc.app/Reloc || true
           fi
-          rm -rf TrollPayload/Reloc.app/_CodeSignature
-          zip -qry Reloc-TrollStore.ipa TrollPayload
+          rm -rf stage-troll/Payload/Reloc.app/_CodeSignature
+          (cd stage-troll && zip -qry ../Reloc-TrollStore.ipa Payload)
+
           ls -lh *.ipa
+          echo "--- archive roots ---"
+          unzip -l Reloc-TrollStore.ipa | head -5
+          unzip -l Reloc-Unsigned.ipa | head -5
+          echo "--- entitlement marker in TrollStore binary ---"
+          strings -a stage-troll/Payload/Reloc.app/Reloc | grep -c "platform-application" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
