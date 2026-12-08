@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 证书签名 (AltStore / SideStore / Sideloadly / ESign / 开发者证书) 专用.
+	     $(AppIdentifierPrefix) / $(TeamIdentifierPrefix) 由 codesign 用 -f 展开,
+	     若用 AltStore 一类工具, 它们会自己注入, 直接让工具接管即可. -->
+	<key>application-identifier</key>
+	<string>$(AppIdentifierPrefix)dev.reloc.ios</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>$(TeamIdentifierPrefix)</string>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)dev.reloc.ios</string>
+	</array>
+	<key>get-task-allow</key>
+	<true/>
+	<key>com.apple.developer.default-data-protection</key>
+	<string>NSFileProtectionCompleteUntilFirstUserAuthentication</string>
+	<key>com.apple.developer.increased-memory-limit</key>
+	<true/>
+</dict>
+</plist>

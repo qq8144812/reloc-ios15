@@ -1,0 +1,110 @@
+name: build-ios15
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcode-select -p
+
+      - name: Install xcodegen + ldid
+        run: |
+          brew install xcodegen || brew upgrade xcodegen || true
+          brew install ldid || true
+          echo "xcodegen: $(command -v xcodegen || echo missing)"
+          echo "ldid: $(command -v ldid || echo missing)"
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (iOS 15.0 deployment target)
+        run: |
+          set +e
+          mkdir -p out
+          xcodebuild build \
+            -project Reloc.xcodeproj \
+            -scheme Reloc \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            > out/build.log 2>&1
+          STATUS=$?
+          set -e
+          echo "xcodebuild exit: $STATUS"
+          echo "----- errors -----"
+          grep -E "error:" out/build.log | head -80 || true
+          echo "----- tail -----"
+          tail -25 out/build.log || true
+          exit $STATUS
+
+      - name: Verify AppIntents weak link
+        run: |
+          BIN="build/DerivedData/Build/Products/Release-iphoneos/Reloc.app/Reloc"
+          otool -l "$BIN" | awk '
+            /cmd LC_LOAD_DYLIB/      { mode="strong" }
+            /cmd LC_LOAD_WEAK_DYLIB/ { mode="weak" }
+            /AppIntents\.framework/  { if (mode != "") { print "AppIntents link: " mode; exit } }
+          ' || true
+
+      - name: Package IPAs
+        run: |
+          APP="build/DerivedData/Build/Products/Release-iphoneos/Reloc.app"
+          ls -la "$APP"
+          rm -rf Payload TrollPayload
+          mkdir -p Payload TrollPayload
+          cp -a "$APP" Payload/Reloc.app
+          zip -qry Reloc-Unsigned.ipa Payload
+
+          cp -a "$APP" TrollPayload/Reloc.app
+          if command -v ldid >/dev/null 2>&1; then
+            ldid -SReloc/Support/Reloc-TrollStore.entitlements TrollPayload/Reloc.app/Reloc
+          else
+            echo "ldid missing, falling back to ad-hoc codesign"
+            codesign -f -s - TrollPayload/Reloc.app/Reloc || true
+          fi
+          rm -rf TrollPayload/Reloc.app/_CodeSignature
+          zip -qry Reloc-TrollStore.ipa TrollPayload
+          ls -lh *.ipa
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: out/build.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reloc-ipa
+          path: |
+            Reloc-TrollStore.ipa
+            Reloc-Unsigned.ipa
+
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.0.7-ios15 \
+            --title "Reloc 1.0.7-ios15" \
+            --notes "iOS 15 / iPadOS 15 build. Reloc-TrollStore.ipa = TrollStore (platform-application entitlement). Reloc-Unsigned.ipa = sign it yourself." \
+            Reloc-TrollStore.ipa Reloc-Unsigned.ipa || \
+          gh release upload v1.0.7-ios15 Reloc-TrollStore.ipa Reloc-Unsigned.ipa --clobber

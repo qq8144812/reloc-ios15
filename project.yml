@@ -1,0 +1,115 @@
+name: Reloc
+options:
+  bundleIdPrefix: dev.reloc
+  developmentLanguage: en
+  knownRegions:
+    - en
+    - zh-Hans
+    - zh-Hant
+    - ja
+    - ko
+    - ar
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CLANG_ENABLE_MODULES: YES
+    CLANG_ENABLE_OBJC_ARC: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+    # AppIntents.framework does not exist on iOS 15. It MUST be weak-linked, otherwise dyld
+    # aborts the process at launch with "Symbol not found: _$s10AppIntents..." — which is the
+    # exact "install then immediately crash" symptom on 15.x.
+    OTHER_LDFLAGS: "$(inherited) -weak_framework AppIntents"
+    # Escape hatch: build with SWIFT_ACTIVE_COMPILATION_CONDITIONS=RELOC_DISABLE_APPINTENTS to
+    # compile the whole Shortcuts module out of the Mach-O (zero AppIntents references).
+    SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+
+targets:
+  Reloc:
+    type: application
+    platform: iOS
+    sources:
+      - path: Reloc/Core
+      - path: Reloc/UI
+      - path: Reloc/Resources
+        excludes:
+          - "MFi"
+          - "MFi/**"
+      - path: Reloc/Resources/MFi
+        buildPhase: resources
+        type: folder
+    info:
+      path: Reloc/Info.plist
+      properties:
+        CFBundleDisplayName: Reloc
+        CFBundleShortVersionString: "1.0.7"
+        CFBundleVersion: "8"
+        LSRequiresIPhoneOS: true
+        MinimumOSVersion: "15.0"
+        LSSupportsOpeningDocumentsInPlace: false
+        UIFileSharingEnabled: false
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSLocationWhenInUseUsageDescription: Used during location injection to keep Reloc running in the background and trigger system Location Services subscription.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Used during location injection to keep Reloc active in the background and prevent system suspension from dropping the simulated location.
+        NSLocationAlwaysUsageDescription: Used during location injection to keep Reloc active in the background and prevent system suspension from dropping the simulated location.
+        UIBackgroundModes:
+          - location
+          - audio
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.reloc.ios
+            CFBundleURLSchemes:
+              - reloc
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: GPX Route
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - com.topografix.gpx
+              - public.xml
+          - CFBundleTypeName: Reloc Backup
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.json
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: com.topografix.gpx
+            UTTypeDescription: GPS Exchange Format (GPX)
+            UTTypeConformsTo:
+              - public.xml
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - gpx
+              public.mime-type:
+                - application/gpx+xml
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.reloc.ios
+        SWIFT_OBJC_BRIDGING_HEADER: Reloc/Core/ObjC/Reloc-Bridging-Header.h
+        INFOPLIST_FILE: Reloc/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - sdk: Security.framework
+      - sdk: MapKit.framework
+      - sdk: CoreLocation.framework
+      - sdk: AVFoundation.framework
+      - sdk: AVKit.framework
+      - sdk: AppIntents.framework
+        weak: true

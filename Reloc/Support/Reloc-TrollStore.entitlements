@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- TrollStore / 越狱安装专用. Sign with: ldid -SReloc-TrollStore.entitlements Reloc.app/Reloc -->
+	<key>application-identifier</key>
+	<string>dev.reloc.ios</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>TROLLSTORE</string>
+	<key>get-task-allow</key>
+	<true/>
+	<!-- Lets the process talk to accessoryd / CoreAccessories without the stock sandbox gate. -->
+	<key>platform-application</key>
+	<true/>
+	<key>com.apple.private.skip-library-validation</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+	<key>run-unsigned-code</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppDataContainers</key>
+	<true/>
+	<key>task_for_pid-allow</key>
+	<true/>
+	<key>com.apple.private.accessories</key>
+	<true/>
+</dict>
+</plist>
