@@ -85,8 +85,8 @@ public enum RelocRuntime {
         }
         let create = unsafeBitCast(createSym, to: CreateFromSelfFn.self)
         let copy = unsafeBitCast(copySym, to: CopyValueFn.self)
+        // CFTypeRef is ARC-managed in Swift — no manual CFRelease here.
         guard let task = create(kCFAllocatorDefault) else { return nil }
-        defer { CFRelease(task) }
         var error: Unmanaged<CFError>?
         guard let value = copy(task, key as CFString, &error) else {
             error?.release()

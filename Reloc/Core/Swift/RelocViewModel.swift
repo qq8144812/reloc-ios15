@@ -268,12 +268,12 @@ public final class RelocViewModel: ObservableObject {
     /// Locally generated fallback identity, created lazily and cached for the process lifetime.
     /// Keeps the Start button live on builds that ship without Apple-issued MFi credentials.
     private lazy var fallbackMFiSigner: RLMFiSigner? = {
-        var error: NSError?
-        let signer = RLIdentityFactory.sharedEphemeralSigner(&error)
-        if signer == nil {
-            print("Reloc: ephemeral MFi identity unavailable -> \(error?.localizedDescription ?? "unknown")")
+        do {
+            return try RLIdentityFactory.sharedEphemeralSigner()
+        } catch {
+            print("Reloc: ephemeral MFi identity unavailable -> \(error.localizedDescription)")
+            return nil
         }
-        return signer
     }()
     private var session: AccessoryLocationSession?
     private var lastKnownRealLocation: TargetLocation?

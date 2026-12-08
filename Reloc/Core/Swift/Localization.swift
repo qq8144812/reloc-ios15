@@ -71,8 +71,18 @@ public enum AppLanguage: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
+    /// RTL script prefixes used when `Locale.Language` is unavailable (iOS 15).
+    private static let rtlLanguagePrefixes: [String] = [
+        "ar", "arc", "ckb", "dv", "fa", "he", "iw", "khw", "ks", "ku", "ps", "sd", "ug", "ur", "yi",
+    ]
+
     public var isRTL: Bool {
-        Locale.Language(identifier: resolvedCode).characterDirection == .rightToLeft
+        if #available(iOS 16.0, *) {
+            return Locale.Language(identifier: resolvedCode).characterDirection == .rightToLeft
+        }
+        // iOS 15 has no Locale.Language; fall back to the script table above.
+        let lower = resolvedCode.lowercased()
+        return Self.rtlLanguagePrefixes.contains { lower.hasPrefix($0) }
     }
 }
 
