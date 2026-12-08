@@ -272,7 +272,7 @@ struct MapPickerView: View {
             case .share(let item):
                 ActivityShareSheet(url: item.url)
             case .proxyRules:
-                AntiSnapbackRulesSheet()
+                AntiSnapbackRulesSheet(viewModel: viewModel)
             case .routeGoal:
                 RouteGoalSheet(viewModel: viewModel)
                     .relocSheetDetents(fraction: 0.62)
@@ -1171,13 +1171,37 @@ struct MapPickerView: View {
     }
 
     private func distantLocationWarningBanner(_ meters: Double) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "airplane.circle.fill")
-                .foregroundStyle(RelocTheme.amber)
-            Text(L10n.format("map.distant.warning", RouteGeometry.formatDistance(meters)))
-                .font(.caption2)
-                .foregroundStyle(.primary)
-                .lineLimit(2)
+        let status = viewModel.snapbackGuard.status
+        let blocking = status.isBlocking
+        let starting = status.isBusy
+        let tint: Color = blocking ? RelocTheme.emerald : (starting ? RelocTheme.accent : RelocTheme.amber)
+        let symbol = blocking
+            ? "shield.lefthalf.filled"
+            : (starting ? "arrow.triangle.2.circlepath" : "airplane.circle.fill")
+        let title: String = {
+            if blocking { return L10n.tr("map.distant.guard_active.title") }
+            if starting { return L10n.tr("map.distant.guard_starting.title") }
+            return L10n.format("map.distant.warning", RouteGeometry.formatDistance(meters))
+        }()
+        let detail = blocking
+            ? L10n.format("map.distant.guard_active.detail", RouteGeometry.formatDistance(meters))
+            : nil
+
+        return HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.caption2)
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                if let detail {
+                    Text(detail)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
             Spacer(minLength: 4)
             Button(L10n.tr("map.distant.rules_button")) {
                 RelocTheme.hapticLight()
@@ -1186,12 +1210,12 @@ struct MapPickerView: View {
             .font(.caption2.weight(.bold))
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
-            .background(RelocTheme.amber.opacity(0.18), in: Capsule())
-            .foregroundStyle(RelocTheme.amber)
+            .background(tint.opacity(0.18), in: Capsule())
+            .foregroundStyle(tint)
             .buttonStyle(.plain)
         }
         .padding(9)
-        .background(RelocTheme.amber.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(tint.opacity(0.11), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     // MARK: - Bottom Joystick Control Card

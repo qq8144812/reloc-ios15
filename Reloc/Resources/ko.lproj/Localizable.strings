@@ -446,3 +446,19 @@
 "intent.start_coord.title" = "지정 좌표로 위치 시작";
 "intent.start_coord.desc" = "원하는 위도·경도(WGS-84 / GCJ-02 지원)로 가상 GPS를 시작합니다.";
 "Locate at (${latitude}, ${longitude})" = "좌표 (${latitude}, ${longitude})로 위치 설정";
+
+// MARK: - Built-in gs-loc blocker (packet tunnel)
+"guard.section.title" = "내장 차단(비행기 모드 불필요)";
+"guard.toggle.label" = "세션 시작 시 gs-loc 차단";
+"guard.toggle.footer" = "터널이 Apple의 위치 검증 도메인을 시스템 전체에서 NXDOMAIN으로 응답하므로, iOS가 원거리 가상 좌표를 Wi-Fi/기지국 좌표로 부정할 수 없습니다. 비행기 모드도, 위치 서비스 토글도, 서드파티 프록시 앱도 필요 없습니다. 처음 한 번 VPN 구성 추가 허용을 묻는 창이 뜨면 허용해 주세요.";
+"guard.extended.label" = "확장 차단(gsp WPS 호스트)";
+"guard.extended.footer" = "내장 차단으로도 되돌아갈 때만 켜세요. Apple 지도의 Wi-Fi 측위도 함께 막혀 파란 점 정확도가 떨어지지만, 바로 그것이 원거리를 안정시키는 이유입니다.";
+"guard.status.active" = "활성 · gs-loc 차단됨";
+"guard.status.starting" = "차단기를 켜는 중…";
+"guard.status.idle" = "대기 · 세션 시작 시 자동 활성";
+"guard.status.disabled" = "꺼짐";
+"guard.status.unsupported" = "이 설치에서는 네트워크 확장을 사용할 수 없습니다: %@";
+"guard.status.failed" = "시작 실패: %@";
+"map.distant.guard_active.title" = "비행기 모드 불필요";
+"map.distant.guard_active.detail" = "목표 거리 %@ · gs-loc 차단됨, 위치 시작만 누르세요";
+"map.distant.guard_starting.title" = "차단기를 켜는 중…";

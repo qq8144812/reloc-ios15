@@ -60,7 +60,7 @@
 
 > Protocol handshake and ACK logs only confirm that packets reached the virtual accessory channel — always verify actual system adoption via the home card status or the live `CoreLocation` coordinates and `isProducedByAccessory` flag in the **Diagnostics** tab.
 >
-> **Long-Distance Notice (>15 km)**: Local pins and routes within 15 km work smoothly with normal Wi-Fi and cellular enabled. For cross-city or cross-country simulation (>15 km from your real location), configure the **[Anti-Snapback Proxy Rules](#anti-snapback-proxy-rules)** below (blocks `gs-loc` while staying online), or enable Airplane Mode and turn Wi-Fi completely OFF in **Settings → Wi-Fi** to avoid `CLNmeaScreener` Wi-Fi/cell snapback.
+> **Long-Distance Notice (>15 km)**: **Since 1.0.7-ios15, long distances no longer need Airplane Mode.** The app ships a local packet-tunnel extension that blocks only `gs-loc.apple.com` / `gs-loc-cn.apple.com`. It comes up when a session starts, `locationd` cannot fetch the Wi-Fi/cell cross-check, and `CLNmeaScreener` has nothing to reject the virtual fix with — pick a spot, tap Start Location, stay online. iOS asks once for permission to add the VPN configuration; allow it. Toggle it any time under **Settings → Anti-Snapback Proxy Rules**. This needs the **TrollStore / jailbreak build** (`networkextension` is a restricted entitlement a certificate-signed build cannot carry). If it still snaps back, see [docs/NO_AIRPLANE.md](./docs/NO_AIRPLANE.md): enable Extended Blocking (gsp WPS hosts) or run one refresh cycle to flush the cached network fix. The Surge / Shadowrocket rules below remain as the external alternative.
 
 ---
 

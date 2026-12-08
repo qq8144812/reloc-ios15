@@ -376,7 +376,7 @@ struct ConfigurationView: View {
                 ActivityShareSheet(url: item.url)
             }
             .sheet(isPresented: $showProxyRulesSheet) {
-                AntiSnapbackRulesSheet()
+                AntiSnapbackRulesSheet(viewModel: viewModel)
             }
         }
     }

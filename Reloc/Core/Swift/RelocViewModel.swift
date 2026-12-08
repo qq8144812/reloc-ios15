@@ -20,9 +20,13 @@ public final class RelocViewModel: ObservableObject {
 
     public let store = CredentialStore()
     public let coreLocation = LiveCoreLocationMonitor()
+    /// Built-in gs-loc blocker. Deliberately owned by the view model rather than by the accessory
+    /// session: the DNS path has to be dead before the first NMEA sentence reaches locationd.
+    public var snapbackGuard: SnapbackGuard { SnapbackGuard.shared }
     private let keepAlive = BackgroundKeepAlive()
     private let geocoder = CLGeocoder()
     private var cancellables = Set<AnyCancellable>()
+    private var snapbackForwarder: AnyCancellable?
 
     @Published public var selectedTab: Int = 0
 
@@ -412,6 +416,15 @@ public final class RelocViewModel: ObservableObject {
         self.lastPersistedRealLocation = self.lastKnownRealLocation
         self.keepAlive.setBackgroundIndicatorEnabled(self.backgroundLocationIndicatorEnabled)
 
+        // SwiftUI only observes this view model, so forward the guard's publishes. Without this the
+        // >15 km banner would keep saying "turn on Airplane Mode" while the blocker is already live.
+        snapbackForwarder = SnapbackGuard.shared.objectWillChange
+            .sink { [weak self] _ in
+                Task { @MainActor in
+                    self?.objectWillChange.send()
+                }
+            }
+
         LocationRefreshPresenter.shared.onGuideClosed = { [weak self] in
             self?.handleRefreshGuideClosed()
         }
@@ -512,6 +525,18 @@ public final class RelocViewModel: ObservableObject {
 
     deinit {
         networkPathMonitor.cancel()
+    }
+
+    /// Starts the built-in gs-loc blocker, or records why it could not start, so the protocol log
+    /// answers "why is this build still snapping back" without guesswork.
+    private func startSnapbackGuardForSession() {
+        let guardObject = snapbackGuard
+        guardObject.activate()
+        let hosts = guardObject.blockedHosts.joined(separator: ",")
+        appendEvent(ProtocolEvent(
+            name: "snapback_guard_requested",
+            detail: "{\"event\":\"snapback_guard_requested\",\"enabled\":\(guardObject.isEnabled),\"extended\":\(guardObject.isExtendedBlocking),\"hosts\":\"\(hosts)\"}"
+        ))
     }
 
     private func appendEvent(_ event: ProtocolEvent) {
@@ -2054,6 +2079,10 @@ public final class RelocViewModel: ObservableObject {
         // exactly which auth step the OS asked for.
         let mfiSigner = resolvedMFiSigner
 
+        // Cut locationd's Wi-Fi/cell verification channel before the accessory link comes up, so a
+        // target hundreds of kilometres away is adopted exactly like a target next door.
+        startSnapbackGuardForSession()
+
         if trajectoryDriver == nil && joystickDriver == nil {
             isRouteSessionActive = false
             trajectoryProgress = nil
@@ -2138,6 +2167,7 @@ public final class RelocViewModel: ObservableObject {
                         self.cancelTriggerTasks()
                         self.keepAlive.stop()
                         self.coreLocation.setExternalFeedActive(false)
+                        self.snapbackGuard.deactivate()
                         if snap.lastError == nil {
                             self.store.saveInterruptedSession(nil)
                             self.interruptedSession = nil
@@ -2252,6 +2282,7 @@ public final class RelocViewModel: ObservableObject {
         }
         store.saveInterruptedSession(nil)
         interruptedSession = nil
+        snapbackGuard.deactivate()
         beginRealLocationRecovery()
     }
 
@@ -3207,6 +3238,7 @@ public final class RelocViewModel: ObservableObject {
         resetDeadReckoningTracker()
         needsLocationServiceRefresh = false
         injectionPhase = .idle
+        snapbackGuard.deactivate()
         try? await Task.sleep(nanoseconds: 200_000_000)
     }
 

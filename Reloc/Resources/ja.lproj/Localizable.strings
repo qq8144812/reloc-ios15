@@ -446,3 +446,19 @@
 "intent.start_coord.title" = "座標を指定して位置を開始";
 "intent.start_coord.desc" = "指定した緯度・経度（WGS-84 / GCJ-02 対応）で仮想 GPS を開始します。";
 "Locate at (${latitude}, ${longitude})" = "座標 (${latitude}, ${longitude}) に位置を設定";
+
+// MARK: - Built-in gs-loc blocker (packet tunnel)
+"guard.section.title" = "内蔵ブロッカー（機内モード不要）";
+"guard.toggle.label" = "セッション開始時に gs-loc を遮断";
+"guard.toggle.footer" = "トンネルが Apple の位置検証ドメインをシステム全体で NXDOMAIN に落とすため、iOS は遠距離の仮想座標を Wi-Fi／基地局の座標で否定できなくなります。機内モードも、位置情報サービスの切り替えも、外部プロキシ App も不要です。初回のみ VPN 構成の追加許可を求められるので「許可」を選んでください。";
+"guard.extended.label" = "拡張ブロック（gsp WPS ホスト）";
+"guard.extended.footer" = "内蔵ブロッカーでも巻き戻る場合のみ有効にしてください。Apple マップの Wi-Fi 測位も止まるため青い点の精度は下がりますが、それが遠距離を安定させる理由です。";
+"guard.status.active" = "有効 · gs-loc 遮断中";
+"guard.status.starting" = "ブロッカーを起動しています…";
+"guard.status.idle" = "待機 · セッション開始時に有効化";
+"guard.status.disabled" = "オフ";
+"guard.status.unsupported" = "このインストールではネットワーク拡張を利用できません：%@";
+"guard.status.failed" = "起動に失敗：%@";
+"map.distant.guard_active.title" = "機内モード不要";
+"map.distant.guard_active.detail" = "ターゲット距離 %@ · gs-loc 遮断済み。位置情報を開始するだけ";
+"map.distant.guard_starting.title" = "ブロッカーを起動しています…";

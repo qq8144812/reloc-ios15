@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- RelocTunnel.appex, TrollStore / jailbreak install.
+	     Sign with: ldid -SReloc-TrollStore-Appex.entitlements Reloc.app/PlugIns/RelocTunnel.appex/RelocTunnel -->
+	<key>application-identifier</key>
+	<string>dev.reloc.ios.tunnel</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>TROLLSTORE</string>
+	<key>get-task-allow</key>
+	<true/>
+	<key>platform-application</key>
+	<true/>
+	<key>com.apple.private.skip-library-validation</key>
+	<true/>
+	<!-- The entitlement nehelper actually checks before it will run a packet tunnel. -->
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>packet-tunnel-provider</string>
+	</array>
+</dict>
+</plist>

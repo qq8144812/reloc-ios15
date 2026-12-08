@@ -446,3 +446,19 @@
 "intent.start_coord.title" = "Start Location at Coordinates";
 "intent.start_coord.desc" = "Inject virtual GPS at custom latitude and longitude (supports WGS-84 and GCJ-02), ideal for Shortcuts and NFC automations.";
 "Locate at (${latitude}, ${longitude})" = "Locate at (${latitude}, ${longitude})";
+
+// MARK: - Built-in gs-loc blocker (packet tunnel)
+"guard.section.title" = "Built-in blocker (no Airplane Mode)";
+"guard.toggle.label" = "Block gs-loc when a session starts";
+"guard.toggle.footer" = "The tunnel answers Apple's location-verification lookups with NXDOMAIN system-wide, so iOS adopts a distant accessory fix instead of snapping back. No Airplane Mode, no Location Services toggle, no third-party proxy app. iOS asks once for permission to add the VPN configuration — allow it.";
+"guard.extended.label" = "Extended blocking (gsp WPS hosts)";
+"guard.extended.footer" = "Only turn this on if the built-in blocker still snaps back. It also stops Apple Maps from using Wi-Fi positioning; blue-dot accuracy in Maps drops, which is exactly what makes long-distance fixes stable.";
+"guard.status.active" = "Active · gs-loc blocked";
+"guard.status.starting" = "Bringing the blocker up…";
+"guard.status.idle" = "Idle · starts with the session";
+"guard.status.disabled" = "Off";
+"guard.status.unsupported" = "This install cannot run a network extension: %@";
+"guard.status.failed" = "Failed: %@";
+"map.distant.guard_active.title" = "No Airplane Mode needed";
+"map.distant.guard_active.detail" = "Target %@ away · gs-loc blocked, just tap Start Location";
+"map.distant.guard_starting.title" = "Bringing the blocker up…";

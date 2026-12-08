@@ -99,13 +99,21 @@ echo "==> 4/5 打包 TrollStore IPA (platform-application 授权)"
 rm -rf build/TrollPayload && mkdir -p build/TrollPayload
 cp -a "$APP" build/TrollPayload/Reloc.app
 TROLL_APP="build/TrollPayload/Reloc.app"
+TROLL_APEX="$TROLL_APP/PlugIns/RelocTunnel.appex"
+if [ ! -d "$TROLL_APEX" ]; then
+  echo "  扩展没有被打进包: $TROLL_APEX 不存在 —— 免飞行模式拦截会失效" >&2
+fi
 if command -v ldid >/dev/null 2>&1; then
   ldid -SReloc/Support/Reloc-TrollStore.entitlements "$TROLL_APP/Reloc"
+  # 扩展是独立进程, 必须单独带上 networkextension 授权, 否则 nehelper 会拒绝启动隧道
+  if [ -f "$TROLL_APEX/RelocTunnel" ]; then
+    ldid -SReloc/Support/Reloc-TrollStore-Appex.entitlements "$TROLL_APEX/RelocTunnel"
+  fi
 else
   echo "  未找到 ldid (brew install ldid), 退化为 ad-hoc 签名 —— 巨魔装完可能因缺少 platform-application 而无法定位" >&2
   codesign -f -s - "$TROLL_APP/Reloc" || true
 fi
-rm -rf "$TROLL_APP/_CodeSignature"
+rm -rf "$TROLL_APP/_CodeSignature" "$TROLL_APEX/_CodeSignature"
 (cd build && zip -qry "../$DIST/Reloc-TrollStore.ipa" TrollPayload)
 echo "  巨魔包: $DIST/Reloc-TrollStore.ipa"
 
@@ -114,6 +122,14 @@ if [ -n "${SIGN_IDENTITY:-}" ]; then
   rm -rf build/SignedPayload && mkdir -p build/SignedPayload
   cp -a "$APP" build/SignedPayload/Reloc.app
   SIGNED_APP="build/SignedPayload/Reloc.app"
+  SIGNED_APEX="$SIGNED_APP/PlugIns/RelocTunnel.appex"
+  # 先签扩展再签主包, 顺序反了会让主包记下未签名的扩展摘要
+  if [ -d "$SIGNED_APEX" ]; then
+    codesign -f -s "$SIGN_IDENTITY" \
+      --entitlements Reloc/Support/Reloc-Sideload-Appex.entitlements \
+      --generate-entitlement-der \
+      "$SIGNED_APEX"
+  fi
   codesign -f -s "$SIGN_IDENTITY" \
     --entitlements Reloc/Support/Reloc-Sideload.entitlements \
     --generate-entitlement-der \

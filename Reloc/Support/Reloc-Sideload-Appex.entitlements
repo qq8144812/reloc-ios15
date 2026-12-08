@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- RelocTunnel.appex, certificate signing (AltStore / SideStore / Sideloadly / ESign).
+	     No com.apple.developer.networking.networkextension here on purpose: a personal team's
+	     profile cannot carry it, and an entitlement outside the profile makes installd reject the
+	     whole app. Without it the tunnel simply refuses to start and Reloc falls back to the
+	     classic behaviour (short hops work, >15 km still needs Airplane Mode). -->
+	<key>application-identifier</key>
+	<string>$(AppIdentifierPrefix)dev.reloc.ios.tunnel</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>$(TeamIdentifierPrefix)</string>
+	<key>get-task-allow</key>
+	<true/>
+</dict>
+</plist>

@@ -111,5 +111,40 @@ targets:
       - sdk: CoreLocation.framework
       - sdk: AVFoundation.framework
       - sdk: AVKit.framework
+      - sdk: NetworkExtension.framework
       - sdk: AppIntents.framework
         weak: true
+      # Built-in gs-loc blocker: makes long-distance targets adoptable without Airplane Mode.
+      - target: RelocTunnel
+        embed: true
+
+  # Packet tunnel whose only job is to answer gs-loc.apple.com / gs-loc-cn.apple.com with NXDOMAIN.
+  # locationd's CLNmeaScreener uses that lookup to cross-check accessory NMEA against Wi-Fi/cell
+  # position; with the lookup dead it cannot reject a distant fix, so >15 km targets no longer need
+  # Airplane Mode, a Location Services toggle, or a third-party proxy app.
+  RelocTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: RelocTunnel
+    info:
+      path: RelocTunnel/Info.plist
+      properties:
+        CFBundleDisplayName: RelocTunnel
+        CFBundleShortVersionString: "1.0.7"
+        CFBundleVersion: "8"
+        MinimumOSVersion: "15.0"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).RelocTunnelProvider
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.reloc.ios.tunnel
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - sdk: NetworkExtension.framework

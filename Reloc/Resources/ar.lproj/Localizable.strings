@@ -446,3 +446,19 @@
 "intent.start_coord.title" = "بدء الموقع عند الإحداثيات";
 "intent.start_coord.desc" = "حقن GPS افتراضي عند خط عرض وطول مخصصين (يدعم WGS-84 وGCJ-02)، مثالي لاختصارات وأتمتة NFC.";
 "Locate at (${latitude}, ${longitude})" = "تحديد الموقع عند (${latitude}, ${longitude})";
+
+// MARK: - Built-in gs-loc blocker (packet tunnel)
+"guard.section.title" = "الحجب المدمج (بدون وضع الطيران)";
+"guard.toggle.label" = "حجب gs-loc عند بدء الجلسة";
+"guard.toggle.footer" = "يجيب النفق على استعلامات التحقق من الموقع الخاصة بـ Apple بحالة NXDOMAIN على مستوى النظام، فلا يستطيع iOS رفض إحداثيات بعيدة بالاعتماد على شبكة Wi-Fi أو الأبراج. لا حاجة لوضع الطيران ولا لإيقاف خدمات الموقع ولا لتطبيق وسيط خارجي. سيطلب النظام مرة واحدة السماح بإضافة إعداد VPN، فاختر السماح.";
+"guard.extended.label" = "حجب موسّع (مضيفات gsp WPS)";
+"guard.extended.footer" = "لا تفعّله إلا إذا ظل الحجب المدمج يعيد الموقع إلى مكانك. سيمنع أيضاً تحديد الموقع عبر Wi-Fi في خرائط Apple، فتنخفض دقة النقطة الزرقاء، وهذا بالضبط ما يجعل المسافات البعيدة مستقرة.";
+"guard.status.active" = "مُفعّل · gs-loc محجوب";
+"guard.status.starting" = "جارٍ تشغيل الحاجب…";
+"guard.status.idle" = "في الانتظار · يعمل مع بدء الجلسة";
+"guard.status.disabled" = "متوقف";
+"guard.status.unsupported" = "هذا التثبيت لا يدعم امتداد الشبكة: %@";
+"guard.status.failed" = "فشل التشغيل: %@";
+"map.distant.guard_active.title" = "لا حاجة لوضع الطيران";
+"map.distant.guard_active.detail" = "الهدف على بعد %@ · gs-loc محجوب، اضغط بدء الموقع مباشرة";
+"map.distant.guard_starting.title" = "جارٍ تشغيل الحاجب…";

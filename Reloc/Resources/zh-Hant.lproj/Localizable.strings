@@ -446,3 +446,19 @@
 "intent.start_coord.title" = "指定座標定位";
 "intent.start_coord.desc" = "依自訂經緯度（支援 WGS-84 與 GCJ-02）啟動虛擬外設定位，適合自動化與 NFC 連動。";
 "Locate at (${latitude}, ${longitude})" = "定位至座標 (${latitude}, ${longitude})";
+
+// MARK: - Built-in gs-loc blocker (packet tunnel)
+"guard.section.title" = "內建攔截（免飛航模式）";
+"guard.toggle.label" = "開始定位時自動攔截 gs-loc";
+"guard.toggle.footer" = "攔截通道會在系統層級把蘋果的定位驗證網域解析成 NXDOMAIN，iOS 就無法用 Wi-Fi / 基地台座標否定遠距離的虛擬座標。不用開飛航模式、不用關定位服務、不用第三方代理 App。首次啟用時系統會彈一次「允許加入 VPN 設定」，點允許即可。";
+"guard.extended.label" = "擴充攔截（gsp WPS 網域）";
+"guard.extended.footer" = "只有內建攔截仍然回彈時才需要開啟。它會一併擋掉 Apple 地圖的 Wi-Fi 定位，藍點精度會下降——而這正是遠距離能穩住的原因。";
+"guard.status.active" = "已啟用 · gs-loc 已攔截";
+"guard.status.starting" = "正在建立攔截通道…";
+"guard.status.idle" = "待機 · 開始定位時自動啟用";
+"guard.status.disabled" = "已關閉";
+"guard.status.unsupported" = "目前安裝不支援網路擴充：%@";
+"guard.status.failed" = "啟動失敗：%@";
+"map.distant.guard_active.title" = "無需飛航模式";
+"map.distant.guard_active.detail" = "目標距離 %@ · gs-loc 已攔截，直接點開始定位";
+"map.distant.guard_starting.title" = "正在建立攔截通道…";

@@ -1,20 +1,83 @@
 import SwiftUI
 import UIKit
 
-/// Sheet presenting safe anti-snapback proxy rules (gs-loc only, preserving Apple Maps) for Surge / Shadowrocket / Loon / Clash.
+/// Sheet for long-distance stability.
+///
+/// First section is the built-in blocker: a packet tunnel that answers gs-loc queries with NXDOMAIN
+/// so `CLNmeaScreener` cannot reject a distant accessory fix. Nothing to configure — it
+/// comes up with the session and goes down when the session stops.
+///
+/// Second half is the original manual recipe, kept for users who would rather run Surge /
+/// Shadowrocket / Loon / Clash / Quantumult X instead of trusting a VPN profile.
 struct AntiSnapbackRulesSheet: View {
+    @ObservedObject var viewModel: RelocViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var selectedFormat: ProxyRuleFormat = .surge
     @State private var copiedToast = false
     @State private var sharedFileItem: SharedFileItem?
     @State private var exportError: String?
 
+    private var guardTint: Color {
+        let status = viewModel.snapbackGuard.status
+        if status.isBlocking { return RelocTheme.emerald }
+        if status.isBusy { return RelocTheme.accent }
+        switch status {
+        case .disabled, .idle: return .secondary
+        case .unsupported, .failed: return RelocTheme.amber
+        case .active, .starting: return RelocTheme.emerald
+        }
+    }
+
+    private var guardSymbol: String {
+        let status = viewModel.snapbackGuard.status
+        if status.isBlocking { return "shield.lefthalf.filled" }
+        if status.isBusy { return "arrow.triangle.2.circlepath" }
+        switch status {
+        case .unsupported, .failed: return "exclamationmark.triangle.fill"
+        case .disabled: return "shield.slash"
+        default: return "shield"
+        }
+    }
+
     var body: some View {
         RelocNavigationContainer {
             Form {
                 Section {
                     HStack(alignment: .top, spacing: 10) {
-                        SettingsIconBadge(systemName: "shield.lefthalf.filled", color: RelocTheme.emerald)
+                        SettingsIconBadge(systemName: guardSymbol, color: guardTint)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(L10n.tr("guard.section.title"))
+                                .font(.subheadline.weight(.semibold))
+                            Text(viewModel.snapbackGuard.statusText)
+                                .font(.caption)
+                                .foregroundStyle(guardTint)
+                        }
+                        Spacer(minLength: 6)
+                        Toggle("", isOn: Binding(
+                            get: { viewModel.snapbackGuard.isEnabled },
+                            set: { viewModel.snapbackGuard.isEnabled = $0 }
+                        ))
+                        .labelsHidden()
+                    }
+                    .padding(.vertical, 2)
+
+                    Toggle(isOn: Binding(
+                        get: { viewModel.snapbackGuard.isExtendedBlocking },
+                        set: { viewModel.snapbackGuard.isExtendedBlocking = $0 }
+                    )) {
+                        Text(L10n.tr("guard.extended.label"))
+                    }
+                    .disabled(!viewModel.snapbackGuard.isEnabled)
+                } footer: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L10n.tr("guard.toggle.footer"))
+                        Text(L10n.tr("guard.extended.footer"))
+                    }
+                }
+
+                Section {
+                    HStack(alignment: .top, spacing: 10) {
+                        SettingsIconBadge(systemName: "doc.on.clipboard", color: RelocTheme.accent)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(L10n.tr("proxy_rules.intro.title"))
                                 .font(.subheadline.weight(.semibold))

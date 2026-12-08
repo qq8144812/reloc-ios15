@@ -24,5 +24,10 @@
 	<true/>
 	<key>com.apple.private.accessories</key>
 	<true/>
+	<!-- Packet tunnel that blackholes gs-loc so distant fixes stop snapping back. -->
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>packet-tunnel-provider</string>
+	</array>
 </dict>
 </plist>

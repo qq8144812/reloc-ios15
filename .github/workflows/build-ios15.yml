@@ -2,7 +2,7 @@ name: build-ios15
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
@@ -65,6 +65,22 @@ jobs:
             /AppIntents\.framework/  { if (mode != "") { print "AppIntents link: " mode; exit } }
           ' || true
 
+      - name: Verify the snapback tunnel extension was embedded
+        run: |
+          APP="build/DerivedData/Build/Products/Release-iphoneos/Reloc.app"
+          APEX="$APP/PlugIns/RelocTunnel.appex"
+          echo "--- bundle tree ---"
+          find "$APP" -maxdepth 3 -name "*.appex" | head -10
+          if [ ! -d "$APEX" ]; then
+            echo "::error::RelocTunnel.appex missing - the built-in gs-loc blocker would be dead"
+            exit 1
+          fi
+          echo "--- appex plist ---"
+          /usr/libexec/PlistBuddy -c "Print :NSExtension" "$APEX/Info.plist"
+          echo "--- appex binary ---"
+          ls -l "$APEX"
+          otool -L "$APEX/RelocTunnel" | head -12
+
       - name: Package IPAs
         run: |
           APP="build/DerivedData/Build/Products/Release-iphoneos/Reloc.app"
@@ -78,21 +94,29 @@ jobs:
           (cd stage-unsigned && zip -qry ../Reloc-Unsigned.ipa Payload)
 
           cp -a "$APP" stage-troll/Payload/Reloc.app
+          TROLL_APP="stage-troll/Payload/Reloc.app"
+          TROLL_APEX="$TROLL_APP/PlugIns/RelocTunnel.appex"
           if command -v ldid >/dev/null 2>&1; then
-            ldid -SReloc/Support/Reloc-TrollStore.entitlements stage-troll/Payload/Reloc.app/Reloc
+            ldid -SReloc/Support/Reloc-TrollStore.entitlements "$TROLL_APP/Reloc"
+            # The extension is its own process: nehelper checks the networkextension entitlement on
+            # the appex binary itself, not on the host app.
+            ldid -SReloc/Support/Reloc-TrollStore-Appex.entitlements "$TROLL_APEX/RelocTunnel"
           else
             echo "ldid missing, falling back to ad-hoc codesign"
-            codesign -f -s - stage-troll/Payload/Reloc.app/Reloc || true
+            codesign -f -s - "$TROLL_APP/Reloc" || true
+            codesign -f -s - "$TROLL_APEX/RelocTunnel" || true
           fi
-          rm -rf stage-troll/Payload/Reloc.app/_CodeSignature
+          rm -rf "$TROLL_APP/_CodeSignature" "$TROLL_APEX/_CodeSignature"
           (cd stage-troll && zip -qry ../Reloc-TrollStore.ipa Payload)
 
           ls -lh *.ipa
           echo "--- archive roots ---"
           unzip -l Reloc-TrollStore.ipa | head -5
           unzip -l Reloc-Unsigned.ipa | head -5
-          echo "--- entitlement marker in TrollStore binary ---"
-          strings -a stage-troll/Payload/Reloc.app/Reloc | grep -c "platform-application" || true
+          echo "--- entitlements baked into the TrollStore binaries ---"
+          echo -n "app  platform-application: "; strings -a "$TROLL_APP/Reloc" | grep -c "platform-application" || true
+          echo -n "appex networkextension:    "; strings -a "$TROLL_APEX/RelocTunnel" | grep -c "packet-tunnel-provider" || true
+          echo -n "appex bundle id:           "; strings -a "$TROLL_APEX/RelocTunnel" | grep -c "dev.reloc.ios.tunnel" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -112,8 +136,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create v1.0.7-ios15 \
-            --title "Reloc 1.0.7-ios15" \
-            --notes "iOS 15 / iPadOS 15 build. Reloc-TrollStore.ipa = TrollStore (platform-application entitlement). Reloc-Unsigned.ipa = sign it yourself." \
+          gh release create v1.0.7-ios15-nofly \
+            --title "Reloc 1.0.7-ios15 · no Airplane Mode" \
+            --notes "Built-in gs-loc blocker (packet tunnel). Long-distance targets no longer need Airplane Mode, a Location Services toggle, or a third-party proxy app: tap Start Location and go. Reloc-TrollStore.ipa = TrollStore (platform-application + networkextension on app and appex). Reloc-Unsigned.ipa = sign it yourself; without the networkextension entitlement the blocker stays off and the classic >15 km behaviour remains." \
             Reloc-TrollStore.ipa Reloc-Unsigned.ipa || \
-          gh release upload v1.0.7-ios15 Reloc-TrollStore.ipa Reloc-Unsigned.ipa --clobber
+          gh release upload v1.0.7-ios15-nofly Reloc-TrollStore.ipa Reloc-Unsigned.ipa --clobber
